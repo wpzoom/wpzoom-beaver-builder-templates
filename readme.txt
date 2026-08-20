@@ -2,8 +2,8 @@
 Contributors:      WPZOOM, vicolaspetru
 Donate link:       https://www.wpzoom.com/
 Author URI:        https://www.wpzoom.com/
-Requires at least: 5.2
-Tested up to:      6.9
+Requires at least: 6.5
+Tested up to:      7.4
 Requires PHP:      7.1
 Stable tag:        1.0.2
 License:           GPLv2 or later
