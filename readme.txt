@@ -3,9 +3,10 @@ Contributors:      WPZOOM, vicolaspetru
 Donate link:       https://www.wpzoom.com/
 Author URI:        https://www.wpzoom.com/
 Requires at least: 5.2
-Tested up to:      5.7
-Stable tag:        1.0.1
-License:           GNU General Public License v2
+Tested up to:      6.9
+Requires PHP:      7.1
+Stable tag:        1.0.2
+License:           GPLv2 or later
 License URI:       http://www.gnu.org/licenses/gpl-2.0.html
 Tags:              beaver builder, beaver builder templates, page builder templates, templates, wpzoom
 
@@ -66,12 +67,15 @@ This is a simple plugin that only adds custom collections of designs into Beaver
 If you want, you can modify the plugin with code using action and filter hooks provided. More information on [GitHub repository](https://github.com/wpzoom/wpzoom-beaver-builder-templates)
 
 
-== Screenshots ==
-
-1. /assets/screenshots/1.png
-
-
 == Changelog ==
+
+= 1.0.2 =
+* Renamed text domain to wpzoom-beaver-builder-templates to enable WordPress.org language packs
+* Confirmed compatibility with the latest version of WordPress
+* Updated development tooling and build workflows
+
+= 1.0.1 =
+* Minor improvements to the plugin description and WordPress.org assets
 
 = 1.0.0 =
 * Initial plugin release

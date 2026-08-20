@@ -8,4 +8,7 @@ parameters:
         - beaver-builder-templates.php
         - includes/classes
         - templates
-    checkMissingIterableValueType: false
+    scanFiles:
+        - phpstan/FLBuilder.php
+    ignoreErrors:
+        - identifier: missingType.iterableValue

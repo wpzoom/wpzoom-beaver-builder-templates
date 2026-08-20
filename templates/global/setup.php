@@ -6,8 +6,7 @@
  * @package WPZOOM_Beaver_Builder_Templates
  */
 
-// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
-$template_files = array(
+return array(
 	'default.dat',
 	'about.dat',
 	'services.dat',

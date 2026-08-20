@@ -59,7 +59,7 @@ final class WPZOOM_Beaver_Builder_Templates {
 	 */
 	private function __construct() {
 		// Check Beaver Builder is active.
-		if ( ! is_callable( 'FLBuilder::register_templates' ) ) {
+		if ( ! class_exists( 'FLBuilder' ) ) {
 			return;
 		}
 
@@ -72,7 +72,8 @@ final class WPZOOM_Beaver_Builder_Templates {
 		 *
 		 * @since 1.0.0
 		 */
-		self::$theme = apply_filters( 'wpzoom/bb-templates/theme', get_template() );
+		$theme       = apply_filters( 'wpzoom/bb-templates/theme', get_template() );
+		self::$theme = is_string( $theme ) ? $theme : get_template();
 
 		self::$templates_path = trailingslashit( WPZOOM_BB_TEMPLATES_PATH . 'templates/' );
 
@@ -95,15 +96,18 @@ final class WPZOOM_Beaver_Builder_Templates {
 		 * @since 1.0.0
 		 * @param array $global_templates The templates files to be registerd
 		 */
-		$global_templates = apply_filters( 'wpzoom/bb-templates/global/before-register-templates', $global_templates );
+		$global_templates = (array) apply_filters( 'wpzoom/bb-templates/global/before-register-templates', $global_templates );
 
 		if ( self::global_supports() && ! empty( $global_templates ) ) {
 			foreach ( $global_templates as $file ) {
+				if ( ! is_string( $file ) ) {
+					continue;
+				}
+
 				$file = trailingslashit( self::$templates_path . 'global' ) . $file;
 				$file = apply_filters( 'wpzoom/bb-templates/global/template_file', $file );
 
-				if ( file_exists( $file ) ) {
-					/* @phpstan-ignore-next-line */
+				if ( is_string( $file ) && file_exists( $file ) ) {
 					FLBuilder::register_templates( $file );
 				}
 			}
@@ -113,19 +117,21 @@ final class WPZOOM_Beaver_Builder_Templates {
 		 * Filter before register Beaver Builder Templates for specified theme.
 		 *
 		 * @since 1.0.0
-		 * @param array $theme_templates The templates files to be registerd
+		 * @param array  $theme_templates The templates files to be registered.
+		 * @param string $theme           The theme name the templates are registered for.
 		 */
-		/* @phpstan-ignore-next-line */
-		$theme_templates = apply_filters( 'wpzoom/bb-templates/theme/before-register-templates', $theme_templates, self::$theme );
+		$theme_templates = (array) apply_filters( 'wpzoom/bb-templates/theme/before-register-templates', $theme_templates, self::$theme );
 
 		if ( ! empty( $theme_templates ) ) {
 			foreach ( $theme_templates as $file ) {
+				if ( ! is_string( $file ) ) {
+					continue;
+				}
+
 				$file = trailingslashit( self::$templates_path . self::$theme ) . $file;
-				/* @phpstan-ignore-next-line */
 				$file = apply_filters( 'wpzoom/bb-templates/theme/template_file', $file, self::$theme );
 
-				if ( file_exists( $file ) ) {
-					/* @phpstan-ignore-next-line */
+				if ( is_string( $file ) && file_exists( $file ) ) {
 					FLBuilder::register_templates( $file );
 				}
 			}
@@ -146,9 +152,13 @@ final class WPZOOM_Beaver_Builder_Templates {
 		$folder_name           = 'theme' === $scope ? self::$theme : 'global';
 		$theme_setup_file_path = apply_filters( "wpzoom/bb-templates/{$scope}/theme_setup_file_path", trailingslashit( self::$templates_path . $folder_name ) . 'setup.php' );
 
-		if ( file_exists( $theme_setup_file_path ) ) {
-			// This file has to contain some `$template_files = array(...);` code!
-			include $theme_setup_file_path;
+		if ( is_string( $theme_setup_file_path ) && file_exists( $theme_setup_file_path ) ) {
+			// This file has to return an array of template file names, or set a `$template_files = array(...);` variable.
+			$included = include $theme_setup_file_path;
+
+			if ( is_array( $included ) ) {
+				$template_files = $included;
+			}
 		}
 
 		return array_filter( (array) $template_files );
@@ -171,4 +181,9 @@ final class WPZOOM_Beaver_Builder_Templates {
 	}
 }
 
-add_action( 'init', 'WPZOOM_Beaver_Builder_Templates::instance' );
+add_action(
+	'init',
+	function () {
+		WPZOOM_Beaver_Builder_Templates::instance();
+	}
+);
